@@ -15,6 +15,11 @@ podman run -it --rm \
   -v /tmp/.X11-unix:/tmp/.X11-unix:ro \
   -v $HOME/.Xauthority:/root/.Xauthority:ro \
   -e DISPLAY=$DISPLAY \
+  -e OPENCODE_DISABLE_AUTOUPDATE=true \
+  -e GIT_COMMITTER_NAME="Your Name" \
+  -e GIT_COMMITTER_EMAIL="your@email.com" \
+  -e EDITOR="gnome-text-editor" \
+  -e ADW_DEBUG_COLOR_SCHEME="prefer-dark" \
   --security-opt=no-new-privileges \
   ghcr.io/randommm/opencode
 ```
@@ -40,7 +45,7 @@ You might also want to add more bind to you podman command, e.g.:
 
 ## Clipboard support
 
-This line were added to enable clipboard support:
+These lines were added to enable clipboard support (and to use gnome-text-editor when calling /editor):
 
 ```bash
   -v /tmp/.X11-unix:/tmp/.X11-unix:ro \

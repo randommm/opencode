@@ -11,7 +11,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
   zip unzip tar gzip openssh-client \
   gh vim nano eza fzf shellcheck yamllint \
   docker.io sqlite3 postgresql-client \
-  htop tmux clang default-jdk auto-apt-proxy
+  htop tmux clang default-jdk auto-apt-proxy \
+  gnome-text-editor
 
 RUN mkdir -p /etc/apt/keyrings \
   && curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.30/deb/Release.key \
