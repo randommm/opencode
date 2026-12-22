@@ -21,8 +21,7 @@ podman run -it --rm \
   -e EDITOR="gnome-text-editor" \
   -e ADW_DEBUG_COLOR_SCHEME="prefer-dark" \
   --security-opt=no-new-privileges \
-  --network host \
-  ghcr.io/randommm/opencode
+  ghcr.io/randommm/opencode --standalone
 ```
 
 You might need to create the dirs first:
@@ -80,12 +79,8 @@ function opencode {
     fi
   done
 
-  local network=opencode
-  podman network exists "$network" || podman network create "$network" >/dev/null || return
-
   local podman_args=(
     run
-    --network "$network"
 
     -v "$(pwd):/work$(pwd):Z"
     -w "/work$(pwd)"
@@ -112,21 +107,14 @@ function opencode {
     -e EDITOR="gnome-text-editor"
     -e ADW_DEBUG_COLOR_SCHEME="prefer-dark"
     --security-opt=no-new-privileges
-    --network host
+    
 
     "${custom_podman_args[@]}"
 
   )
 
-  if [[ "${opencode_args[0]-}" == "pair" ]]; then
-    local container_name="opencode-pair-$$"
-    podman "${podman_args[@]}" -d --name "$container_name" \
-      --entrypoint tail ghcr.io/randommm/opencode -F /dev/null || return
-    podman exec -it "$container_name" opencode "${opencode_args[@]}"
-  else
-    podman "${podman_args[@]}" -it --rm \
-      ghcr.io/randommm/opencode "${opencode_args[@]}"
-  fi
+  podman "${podman_args[@]}" -it --rm \
+    ghcr.io/randommm/opencode "${opencode_args[@]}" --standalone
 }
 ```
 
@@ -134,14 +122,8 @@ Pass extra Podman options with `--podman-args`; other arguments are passed to
 OpenCode. The Podman options are whitespace-separated, so individual options
 cannot contain spaces:
 
-`opencode pair` starts a detached container with a keepalive process, then runs
-the pairing command interactively inside it. This keeps the container running
-after the pairing link is printed.
+The `pair` command is not supported by this wrapper.
 
 ```bash
 opencode --some-opencode-arg --podman-args "-v something:something -p 1332 --network host" --some-other-opencode-arg
 ```
-
-The wrapper uses the Podman network named `opencode`, creating it on the first
-run if it does not already exist. All containers started by this wrapper join
-that network.
